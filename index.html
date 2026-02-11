@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS Gaming Shop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet">
+  <style>
+body {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Rajdhani', sans-serif;
+  background: #0a0a0f;
+  color: #e0e0e0;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+}
+
+* { box-sizing: border-box; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0a0a0f; }
+::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 3px; }
+
+/* Custom cursor */
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  background: #a855f7;
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  transition: transform 0.1s;
+  mix-blend-mode: screen;
+}
+
+.cursor-glow {
+  width: 40px;
+  height: 40px;
+  background: radial-gradient(circle, rgba(168,85,247,0.4), transparent 70%);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99998;
+  transition: transform 0.3s ease-out, width 0.3s, height 0.3s;
+}
+
+.cursor-glow.expanded {
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, rgba(168,85,247,0.6), transparent 70%);
+}
+
+/* Page transitions */
+.page { display: none; opacity: 0; }
+.page.active { display: block; animation: pageIn 0.6s cubic-bezier(0.16,1,0.3,1) forwards; }
+.page.exiting { animation: pageOut 0.4s cubic-bezier(0.7,0,0.84,0) forwards; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.98); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes pageOut {
+  from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-20px) scale(1.02); filter: blur(4px); }
+}
+
+/* Stagger animations */
+.stagger-in { opacity: 0; transform: translateY(40px); }
+.stagger-in.visible {
+  animation: staggerReveal 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+@keyframes staggerReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Glitch text */
+.glitch-text {
+  position: relative;
+  font-family: 'Orbitron', monospace;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch-text::before {
+  animation: glitch1 3s infinite;
+  color: #ff0040;
+  z-index: -1;
+  clip-path: inset(0 0 60% 0);
+}
+
+.glitch-text::after {
+  animation: glitch2 3s infinite;
+  color: #00ff88;
+  z-index: -1;
+  clip-path: inset(40% 0 0 0);
+}
+
+@keyframes glitch1 {
+  0%, 90%, 100% { transform: translate(0); }
+  92% { transform: translate(-3px, 2px); }
+  94% { transform: translate(3px, -1px); }
+  96% { transform: translate(-2px, 1px); }
+}
+
+@keyframes glitch2 {
+  0%, 90%, 100% { transform: translate(0); }
+  91% { transform: translate(3px, -2px); }
+  93% { transform: translate(-3px, 1px); }
+  95% { transform: translate(2px, -1px); }
+}
+
+/* Neon glow button */
+.neon-btn {
+  position: relative;
+  padding: 14px 36px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  border: 2px solid #a855f7;
+  background: transparent;
+  color: #a855f7;
+  cursor: none;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+
+.neon-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: #a855f7;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.neon-btn:hover {
+  color: #0a0a0f;
+  border-color: #c084fc;
+  box-shadow: 0 0 30px rgba(168,85,247,0.5), 0 0 60px rgba(168,85,247,0.2), inset 0 0 20px rgba(168,85,247,0.1);
+}
+
+.neon-btn:hover::before {
+  width: 400px;
+  height: 400px;
+}
+
+.neon-btn span { position: relative; z-index: 1; }
+
+/* Product card 3D */
+.product-card {
+  perspective: 1000px;
+  cursor: none;
+}
+
+.product-card-inner {
+  background: linear-gradient(145deg, #12121a, #1a1a2e);
+  border: 1px solid rgba(168,85,247,0.15);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.product-card-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, transparent, rgba(168,85,247,0.3), transparent, rgba(0,255,136,0.2));
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+.product-card:hover .product-card-inner::before { opacity: 1; }
+
+.product-card:hover .product-card-inner {
+  box-shadow: 0 20px 60px rgba(168,85,247,0.15), 0 0 30px rgba(168,85,247,0.1);
+}
+
+/* Animated border glow */
+.glow-border {
+  position: relative;
+  overflow: hidden;
+}
+
+.glow-border::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: conic-gradient(from 0deg, #a855f7, #00ff88, #ff0040, #3b82f6, #a855f7);
+  border-radius: inherit;
+  z-index: -1;
+  animation: rotateBorder 4s linear infinite;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.glow-border:hover::after { opacity: 1; }
+
+@keyframes rotateBorder {
+  to { transform: rotate(360deg); }
+}
+
+/* Floating labels */
+.float-field {
+  position: relative;
+}
+
+.float-field input,
+.float-field textarea {
+  width: 100%;
+  padding: 16px 16px 8px;
+  background: rgba(18,18,26,0.8);
+  border: 1px solid rgba(168,85,247,0.2);
+  border-radius: 8px;
+  color: #e0e0e0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.float-field input:focus,
+.float-field textarea:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 20px rgba(168,85,247,0.15);
+}
+
+.float-field label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,0.3);
+  font-size: 14px;
+  pointer-events: none;
+  transition: all 0.3s;
+}
+
+.float-field textarea ~ label { top: 20px; transform: none; }
+
+.float-field input:focus ~ label,
+.float-field input:not(:placeholder-shown) ~ label {
+  top: 6px;
+  transform: none;
+  font-size: 10px;
+  color: #a855f7;
+}
+
+.float-field textarea:focus ~ label,
+.float-field textarea:not(:placeholder-shown) ~ label {
+  top: 4px;
+  font-size: 10px;
+  color: #a855f7;
+}
+
+/* Canvas particles */
+#particle-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* HUD scanline */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+}
+
+/* Hero animated gradient bg */
+.hero-bg {
+  background: radial-gradient(ellipse at 30% 20%, rgba(168,85,247,0.12) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 80%, rgba(0,255,136,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 50%, rgba(255,0,64,0.04) 0%, transparent 50%);
+  animation: heroShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes heroShift {
+  0% { background-position: 0% 0%, 100% 100%, 50% 50%; }
+  100% { background-position: 100% 100%, 0% 0%, 30% 70%; }
+}
+
+/* Stats counter */
+.stat-number {
+  font-family: 'Orbitron', monospace;
+  font-size: 48px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #a855f7, #00ff88);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Navbar */
+.nav-link {
+  position: relative;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  cursor: none;
+  transition: color 0.3s;
+  padding: 4px 0;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #a855f7, #00ff88);
+  transition: width 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+
+.nav-link:hover { color: #fff; }
+.nav-link:hover::after { width: 100%; }
+.nav-link.active-link { color: #a855f7; }
+.nav-link.active-link::after { width: 100%; }
+
+/* Scrollbar track for horizontal scroll */
+.product-img-area {
+  position: relative;
+  background: linear-gradient(145deg, #0f0f1a, #161625);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  overflow: hidden;
+}
+
+.product-img-area .product-svg {
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+
+.product-card:hover .product-svg {
+  transform: scale(1.08) translateY(-4px);
+}
+
+/* Quick action overlay */
+.quick-actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  background: linear-gradient(transparent, rgba(10,10,15,0.95));
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  display: flex;
+  gap: 8px;
+}
+
+.product-card:hover .quick-actions { transform: translateY(0); }
+
+.quick-btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid rgba(168,85,247,0.4);
+  background: rgba(168,85,247,0.1);
+  color: #c084fc;
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: none;
+  transition: all 0.3s;
+  border-radius: 4px;
+}
+
+.quick-btn:hover {
+  background: #a855f7;
+  color: #0a0a0f;
+  border-color: #a855f7;
+}
+
+/* Testimonial card */
+.testimonial-card {
+  background: linear-gradient(145deg, rgba(18,18,26,0.9), rgba(26,26,46,0.9));
+  border: 1px solid rgba(168,85,247,0.1);
+  border-radius: 12px;
+  padding: 32px;
+  min-width: 340px;
+  flex-shrink: 0;
+  transition: transform 0.5s, border-color 0.5s;
+}
+
+.testimonial-card:hover {
+  border-color: rgba(168,85,247,0.4);
+  transform: translateY(-4px);
+}
+
+/* Timeline */
+.timeline-item {
+  position: relative;
+  padding-left: 40px;
+  padding-bottom: 48px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #a855f7, rgba(168,85,247,0.1));
+}
+
+.timeline-item::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 12px rgba(168,85,247,0.6);
+}
+
+/* Cart badge */
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  background: #ff0040;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: 'Orbitron', monospace;
+  animation: badgePulse 2s infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* Price tag animation */
+.price-tag {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  background: linear-gradient(90deg, #a855f7, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Checkout item */
+.cart-item {
+  background: rgba(18,18,26,0.6);
+  border: 1px solid rgba(168,85,247,0.1);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: border-color 0.3s;
+}
+
+.cart-item:hover { border-color: rgba(168,85,247,0.3); }
+
+/* Transition overlay */
+.transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  pointer-events: none;
+}
+
+.transition-bar {
+  position: absolute;
+  top: 0;
+  width: 10%;
+  height: 100%;
+  background: #a855f7;
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+/* Magnetic button container */
+.magnetic-wrap { display: inline-block; }
+
+/* Image gallery zoom */
+.img-zoom-area {
+  overflow: hidden;
+  border-radius: 12px;
+  cursor: none;
+}
+
+.img-zoom-area .zoomable {
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+
+.img-zoom-area:hover .zoomable { transform: scale(1.1); }
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #1a1a2e, #12121a);
+  border: 1px solid #a855f7;
+  border-radius: 8px;
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  color: #c084fc;
+  box-shadow: 0 0 20px rgba(168,85,247,0.3);
+  animation: toastIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+  letter-spacing: 1px;
+}
+
+.toast.removing {
+  animation: toastOut 0.3s cubic-bezier(0.7,0,0.84,0) forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(40px); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stat-number { font-size: 32px; }
+  .nav-link { font-size: 10px; letter-spacing: 1px; }
+  .neon-btn { padding: 10px 24px; font-size: 11px; letter-spacing: 2px; }
+  body { cursor: auto; }
+  .cursor-dot, .cursor-glow { display: none; }
+  .quick-actions { transform: translateY(0); }
+}
+
+/* Loading screen */
+.loader-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #0a0a0f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+
+.loader-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader-hex {
+  width: 60px;
+  height: 60px;
+  border: 3px solid transparent;
+  border-top-color: #a855f7;
+  border-bottom-color: #00ff88;
+  border-radius: 50%;
+  animation: loaderSpin 1s linear infinite;
+}
+
+@keyframes loaderSpin { to { transform: rotate(360deg); } }
+
+.loader-text {
+  margin-top: 20px;
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: #a855f7;
+  animation: loaderPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loaderPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* Category filter */
+.filter-btn {
+  padding: 8px 20px;
+  border: 1px solid rgba(168,85,247,0.2);
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: none;
+  transition: all 0.3s;
+  border-radius: 4px;
+}
+
+.filter-btn:hover, .filter-btn.active-filter {
+  background: rgba(168,85,247,0.15);
+  border-color: #a855f7;
+  color: #a855f7;
+}
+
+/* Qty controls */
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(168,85,247,0.3);
+  background: rgba(168,85,247,0.1);
+  color: #c084fc;
+  font-family: 'Orbitron', monospace;
+  font-size: 14px;
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  border-radius: 4px;
+}
+
+.qty-btn:hover {
+  background: #a855f7;
+  color: #0a0a0f;
+}
+
+</style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full"><!-- LOADING SCREEN -->
+  <div class="loader-screen" id="loaderScreen">
+   <div class="loader-hex"></div>
+   <div class="loader-text">
+    INITIALIZING
+   </div>
+  </div><!-- CUSTOM CURSOR -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-glow" id="cursorGlow"></div><!-- SCANLINES OVERLAY -->
+  <div class="scanlines"></div><!-- PARTICLE CANVAS -->
+  <canvas id="particle-canvas"></canvas><!-- TRANSITION OVERLAY -->
+  <div class="transition-overlay" id="transOverlay"></div><!-- TOAST NOTIFICATIONS -->
+  <div class="toast-container" id="toastContainer"></div><!-- NAVBAR -->
+  <header class="fixed top-0 left-0 w-full z-[9992] backdrop-blur-xl bg-[#0a0a0f]/80 border-b border-[rgba(168,85,247,0.1)]">
+   <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3 cursor-none" onclick="navigateTo('home')">
+     <svg width="32" height="32" viewbox="0 0 40 40" fill="none"><polygon points="20,2 38,12 38,28 20,38 2,28 2,12" stroke="#a855f7" stroke-width="2" fill="none" /> <polygon points="20,8 32,14 32,26 20,32 8,26 8,14" fill="rgba(168,85,247,0.2)" /> <circle cx="20" cy="20" r="4" fill="#a855f7" />
+     </svg><span id="navBrand" class="font-bold text-lg tracking-[4px] text-white" style="font-family:'Orbitron',monospace;">NEXUS</span>
+    </div>
+    <div class="hidden md:flex items-center gap-8"><span class="nav-link active-link" data-page="home" onclick="navigateTo('home')">Home</span> <span class="nav-link" data-page="shop" onclick="navigateTo('shop')">Shop</span> <span class="nav-link" data-page="about" onclick="navigateTo('about')">About</span> <span class="nav-link" data-page="contact" onclick="navigateTo('contact')">Contact</span> <span class="nav-link relative" data-page="cart" onclick="navigateTo('cart')"> Cart <span class="cart-badge" id="cartBadge">0</span> </span>
+    </div><button class="md:hidden text-white" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Menu">
+     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 6h18M3 12h18M3 18h18" />
+     </svg></button>
+   </nav><!-- Mobile menu -->
+   <div id="mobileMenu" class="hidden md:hidden px-6 pb-4 flex flex-col gap-3"><span class="nav-link" data-page="home" onclick="navigateTo('home');toggleMobileMenu()">Home</span> <span class="nav-link" data-page="shop" onclick="navigateTo('shop');toggleMobileMenu()">Shop</span> <span class="nav-link" data-page="about" onclick="navigateTo('about');toggleMobileMenu()">About</span> <span class="nav-link" data-page="contact" onclick="navigateTo('contact');toggleMobileMenu()">Contact</span> <span class="nav-link relative inline-block" data-page="cart" onclick="navigateTo('cart');toggleMobileMenu()">Cart <span class="cart-badge" id="cartBadgeMobile">0</span></span>
+   </div>
+  </header><!-- ======= HOME PAGE ======= -->
+  <main id="page-home" class="page active" style="padding-top:72px;"><!-- Hero -->
+   <section class="hero-bg relative overflow-hidden" style="min-height:calc(100% - 72px);display:flex;align-items:center;">
+    <div class="max-w-7xl mx-auto px-6 py-24 w-full relative z-10">
+     <div class="stagger-in" style="animation-delay:0.1s">
+      <p class="text-[#a855f7] font-semibold tracking-[6px] uppercase text-sm mb-4" style="font-family:'Orbitron',monospace;">// ELITE GAMING GEAR</p>
+     </div>
+     <h1 id="heroTitle" class="glitch-text text-5xl md:text-7xl lg:text-8xl font-black leading-none mb-6 stagger-in" data-text="DOMINATE THE GAME" style="font-family:'Orbitron',monospace;animation-delay:0.2s;color:#fff;">DOMINATE THE GAME</h1>
+     <p id="heroSubtitle" class="text-xl md:text-2xl text-white/50 max-w-xl mb-10 stagger-in" style="animation-delay:0.3s;font-weight:300;">Next-gen gear for elite players. Precision engineered. Battle tested. Victory guaranteed.</p>
+     <div class="flex flex-wrap gap-4 stagger-in" style="animation-delay:0.4s"><button class="neon-btn" onclick="navigateTo('shop')"><span>SHOP NOW</span></button> <button class="neon-btn" style="border-color:#00ff88;color:#00ff88;" onclick="navigateTo('about')"><span>OUR STORY</span></button>
+     </div><!-- Floating HUD elements -->
+     <div class="absolute top-12 right-12 hidden lg:block opacity-30" style="font-family:'Share Tech Mono',monospace;font-size:11px;color:#a855f7;">
+      SYS:ONLINE<br>
+      FPS:∞<br>
+      PING:0ms<br>
+      STATUS:READY
+     </div>
+    </div><!-- Decorative grid lines -->
+    <div class="absolute inset-0 pointer-events-none" style="background-image:linear-gradient(rgba(168,85,247,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,0.03) 1px,transparent 1px);background-size:60px 60px;"></div>
+   </section><!-- Featured Products -->
+   <section class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16">
+      <p class="text-[#00ff88] tracking-[6px] uppercase text-xs mb-3 stagger-in" style="font-family:'Orbitron',monospace;">// FEATURED</p>
+      <h2 class="text-4xl md:text-5xl font-black stagger-in" style="font-family:'Orbitron',monospace;color:#fff;">TOP PICKS</h2>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="featuredGrid"><!-- Filled by JS -->
+     </div>
+    </div>
+   </section><!-- Stats -->
+   <section class="py-20 px-6 border-y border-[rgba(168,85,247,0.1)]" style="background:linear-gradient(135deg,rgba(168,85,247,0.03),transparent);">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+     <div class="stagger-in">
+      <div class="stat-number" data-target="50000" data-suffix="+">
+       0
+      </div>
+      <p class="text-white/40 uppercase tracking-[3px] text-xs mt-2" style="font-family:'Orbitron',monospace;">Gamers Served</p>
+     </div>
+     <div class="stagger-in" style="animation-delay:0.1s">
+      <div class="stat-number" data-target="99" data-suffix="%">
+       0
+      </div>
+      <p class="text-white/40 uppercase tracking-[3px] text-xs mt-2" style="font-family:'Orbitron',monospace;">Satisfaction</p>
+     </div>
+     <div class="stagger-in" style="animation-delay:0.2s">
+      <div class="stat-number" data-target="200" data-suffix="+">
+       0
+      </div>
+      <p class="text-white/40 uppercase tracking-[3px] text-xs mt-2" style="font-family:'Orbitron',monospace;">Products</p>
+     </div>
+     <div class="stagger-in" style="animation-delay:0.3s">
+      <div class="stat-number" data-target="24" data-suffix="/7">
+       0
+      </div>
+      <p class="text-white/40 uppercase tracking-[3px] text-xs mt-2" style="font-family:'Orbitron',monospace;">Support</p>
+     </div>
+    </div>
+   </section><!-- Testimonials -->
+   <section class="py-24 px-6 overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16">
+      <p class="text-[#ff0040] tracking-[6px] uppercase text-xs mb-3 stagger-in" style="font-family:'Orbitron',monospace;">// TESTIMONIALS</p>
+      <h2 class="text-4xl md:text-5xl font-black stagger-in" style="font-family:'Orbitron',monospace;color:#fff;">WHAT PROS SAY</h2>
+     </div>
+     <div class="flex gap-6 overflow-x-auto pb-4" id="testimonialSlider" style="-webkit-overflow-scrolling:touch;scrollbar-width:none;">
+     </div>
+    </div>
+   </section>
+  </main><!-- ======= SHOP PAGE ======= -->
+  <main id="page-shop" class="page" style="padding-top:72px;">
+   <section class="py-20 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-12">
+      <p class="text-[#a855f7] tracking-[6px] uppercase text-xs mb-3" style="font-family:'Orbitron',monospace;">// ARSENAL</p>
+      <h2 class="text-4xl md:text-5xl font-black" style="font-family:'Orbitron',monospace;color:#fff;">THE SHOP</h2>
+     </div><!-- Filters -->
+     <div class="flex flex-wrap justify-center gap-3 mb-12" id="filterBar"><button class="filter-btn active-filter" data-cat="all" onclick="filterProducts('all')">All</button> <button class="filter-btn" data-cat="keyboard" onclick="filterProducts('keyboard')">Keyboards</button> <button class="filter-btn" data-cat="mouse" onclick="filterProducts('mouse')">Mice</button> <button class="filter-btn" data-cat="headset" onclick="filterProducts('headset')">Headsets</button> <button class="filter-btn" data-cat="console" onclick="filterProducts('console')">Consoles</button>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="shopGrid">
+     </div>
+    </div>
+   </section>
+  </main><!-- ======= PRODUCT DETAIL PAGE ======= -->
+  <main id="page-product" class="page" style="padding-top:72px;">
+   <section class="py-20 px-6">
+    <div class="max-w-7xl mx-auto" id="productDetailContent">
+    </div>
+   </section>
+  </main><!-- ======= ABOUT PAGE ======= -->
+  <main id="page-about" class="page" style="padding-top:72px;">
+   <section class="py-20 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16">
+      <p class="text-[#00ff88] tracking-[6px] uppercase text-xs mb-3 stagger-in" style="font-family:'Orbitron',monospace;">// OUR STORY</p>
+      <h2 class="text-4xl md:text-6xl font-black stagger-in" style="font-family:'Orbitron',monospace;color:#fff;">ABOUT NEXUS</h2>
+      <p id="aboutTagline" class="text-xl text-white/40 mt-4 max-w-2xl mx-auto stagger-in" style="animation-delay:0.1s;">Born from the fire of competition. Forged for those who refuse to lose.</p>
+     </div><!-- Cinematic story -->
+     <div class="grid md:grid-cols-2 gap-16 mb-24 items-center">
+      <div class="stagger-in">
+       <div class="rounded-xl overflow-hidden border border-[rgba(168,85,247,0.15)]" style="background:linear-gradient(145deg,#12121a,#1a1a2e);padding:48px;">
+        <svg viewbox="0 0 300 200" fill="none" style="width:100%;"><rect x="10" y="10" width="280" height="180" rx="8" stroke="#a855f7" stroke-width="1" fill="rgba(168,85,247,0.05)" /> <polygon points="130,60 130,140 200,100" fill="rgba(168,85,247,0.3)" stroke="#a855f7" stroke-width="1" /> <circle cx="50" cy="40" r="3" fill="#00ff88" /> <circle cx="60" cy="40" r="3" fill="#ff0040" /> <circle cx="70" cy="40" r="3" fill="#a855f7" /> <line x1="10" y1="55" x2="290" y2="55" stroke="rgba(168,85,247,0.2)" stroke-width="1" /> <text x="150" y="175" fill="rgba(168,85,247,0.4)" font-family="Orbitron" font-size="10" text-anchor="middle">
+          EST. 2019
+         </text>
+        </svg>
+       </div>
+      </div>
+      <div class="stagger-in" style="animation-delay:0.2s;">
+       <h3 class="text-3xl font-bold mb-6" style="font-family:'Orbitron',monospace;color:#fff;">THE ORIGIN</h3>
+       <p class="text-white/50 text-lg leading-relaxed mb-6">NEXUS was founded by a team of competitive gamers who were frustrated with mediocre gear. We knew that milliseconds matter. That ergonomics win championships. That the right tool transforms a player into a legend.</p>
+       <p class="text-white/50 text-lg leading-relaxed">Every product in our arsenal has been tested in the heat of tournament play, refined through thousands of hours of R&amp;D, and approved by world-class esports athletes.</p>
+      </div>
+     </div><!-- Timeline -->
+     <div class="max-w-2xl mx-auto mb-24">
+      <h3 class="text-2xl font-bold mb-12 text-center stagger-in" style="font-family:'Orbitron',monospace;color:#fff;">MILESTONES</h3>
+      <div class="timeline-item stagger-in">
+       <div class="text-[#a855f7] text-sm font-bold tracking-[3px] mb-1" style="font-family:'Orbitron',monospace;">
+        2019
+       </div>
+       <h4 class="text-xl font-bold text-white mb-2">NEXUS Founded</h4>
+       <p class="text-white/40">Started in a garage with a vision to redefine gaming peripherals.</p>
+      </div>
+      <div class="timeline-item stagger-in" style="animation-delay:0.1s;">
+       <div class="text-[#00ff88] text-sm font-bold tracking-[3px] mb-1" style="font-family:'Orbitron',monospace;">
+        2020
+       </div>
+       <h4 class="text-xl font-bold text-white mb-2">First Pro Partnership</h4>
+       <p class="text-white/40">Signed with Team Phantom, our first esports sponsorship deal.</p>
+      </div>
+      <div class="timeline-item stagger-in" style="animation-delay:0.2s;">
+       <div class="text-[#ff0040] text-sm font-bold tracking-[3px] mb-1" style="font-family:'Orbitron',monospace;">
+        2022
+       </div>
+       <h4 class="text-xl font-bold text-white mb-2">Global Expansion</h4>
+       <p class="text-white/40">Launched in 40+ countries. 50K+ active customers worldwide.</p>
+      </div>
+      <div class="timeline-item stagger-in" style="animation-delay:0.3s;">
+       <div class="text-[#3b82f6] text-sm font-bold tracking-[3px] mb-1" style="font-family:'Orbitron',monospace;">
+        2024
+       </div>
+       <h4 class="text-xl font-bold text-white mb-2">Next-Gen Launch</h4>
+       <p class="text-white/40">Introducing our revolutionary Nexus Pro line with AI-adaptive technology.</p>
+      </div>
+     </div><!-- Team values -->
+     <div class="grid md:grid-cols-3 gap-8">
+      <div class="text-center p-8 rounded-xl border border-[rgba(168,85,247,0.1)] stagger-in" style="background:linear-gradient(145deg,#12121a,#1a1a2e);">
+       <div class="text-4xl mb-4">
+        ⚡
+       </div>
+       <h4 class="text-xl font-bold text-white mb-3" style="font-family:'Orbitron',monospace;">SPEED</h4>
+       <p class="text-white/40">Microsecond response times. Zero compromise on latency.</p>
+      </div>
+      <div class="text-center p-8 rounded-xl border border-[rgba(0,255,136,0.1)] stagger-in" style="background:linear-gradient(145deg,#12121a,#1a1a2e);animation-delay:0.1s;">
+       <div class="text-4xl mb-4">
+        🎯
+       </div>
+       <h4 class="text-xl font-bold text-white mb-3" style="font-family:'Orbitron',monospace;">PRECISION</h4>
+       <p class="text-white/40">Sub-pixel accuracy. Every movement translated perfectly.</p>
+      </div>
+      <div class="text-center p-8 rounded-xl border border-[rgba(255,0,64,0.1)] stagger-in" style="background:linear-gradient(145deg,#12121a,#1a1a2e);animation-delay:0.2s;">
+       <div class="text-4xl mb-4">
+        🏆
+       </div>
+       <h4 class="text-xl font-bold text-white mb-3" style="font-family:'Orbitron',monospace;">VICTORY</h4>
+       <p class="text-white/40">Built for winners. Tested by champions. Proven in battle.</p>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main><!-- ======= CONTACT PAGE ======= -->
+  <main id="page-contact" class="page" style="padding-top:72px;">
+   <section class="py-20 px-6">
+    <div class="max-w-4xl mx-auto">
+     <div class="text-center mb-16">
+      <p class="text-[#ff0040] tracking-[6px] uppercase text-xs mb-3 stagger-in" style="font-family:'Orbitron',monospace;">// COMMS</p>
+      <h2 id="contactHeading" class="text-4xl md:text-6xl font-black stagger-in" style="font-family:'Orbitron',monospace;color:#fff;">GET IN TOUCH</h2>
+     </div>
+     <div class="grid md:grid-cols-2 gap-12"><!-- Contact info -->
+      <div class="stagger-in">
+       <div class="space-y-8">
+        <div class="flex items-start gap-4">
+         <div class="w-12 h-12 rounded-lg border border-[rgba(168,85,247,0.3)] flex items-center justify-center flex-shrink-0" style="background:rgba(168,85,247,0.1);">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
+           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" />
+          </svg>
+         </div>
+         <div>
+          <h4 class="text-white font-bold mb-1" style="font-family:'Orbitron',monospace;font-size:13px;">HQ LOCATION</h4>
+          <p class="text-white/40">Neo Tokyo District 7<br>
+           Sector 42, Block C</p>
+         </div>
+        </div>
+        <div class="flex items-start gap-4">
+         <div class="w-12 h-12 rounded-lg border border-[rgba(0,255,136,0.3)] flex items-center justify-center flex-shrink-0" style="background:rgba(0,255,136,0.1);">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2">
+           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" />
+          </svg>
+         </div>
+         <div>
+          <h4 class="text-white font-bold mb-1" style="font-family:'Orbitron',monospace;font-size:13px;">EMAIL</h4>
+          <p class="text-white/40">ops@nexus-gaming.gg</p>
+         </div>
+        </div>
+        <div class="flex items-start gap-4">
+         <div class="w-12 h-12 rounded-lg border border-[rgba(255,0,64,0.3)] flex items-center justify-center flex-shrink-0" style="background:rgba(255,0,64,0.1);">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#ff0040" stroke-width="2">
+           <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+          </svg>
+         </div>
+         <div>
+          <h4 class="text-white font-bold mb-1" style="font-family:'Orbitron',monospace;font-size:13px;">HOTLINE</h4>
+          <p class="text-white/40">+1 (555) GG-NEXUS</p>
+         </div>
+        </div>
+       </div><!-- Map placeholder -->
+       <div class="mt-10 rounded-xl overflow-hidden border border-[rgba(168,85,247,0.15)]" style="background:linear-gradient(145deg,#12121a,#1a1a2e);height:200px;display:flex;align-items:center;justify-content:center;">
+        <svg viewbox="0 0 300 150" fill="none" style="width:80%;opacity:0.4;"><rect x="5" y="5" width="290" height="140" rx="4" stroke="#a855f7" stroke-width="0.5" fill="none" /> <circle cx="150" cy="75" r="6" fill="#a855f7" opacity="0.6" /> <circle cx="150" cy="75" r="20" stroke="#a855f7" stroke-width="0.5" fill="none" opacity="0.3" /> <circle cx="150" cy="75" r="40" stroke="#a855f7" stroke-width="0.3" fill="none" opacity="0.15" /> <line x1="0" y1="75" x2="300" y2="75" stroke="#a855f7" stroke-width="0.3" opacity="0.1" /> <line x1="150" y1="0" x2="150" y2="150" stroke="#a855f7" stroke-width="0.3" opacity="0.1" /> <text x="150" y="110" fill="#a855f7" font-family="Orbitron" font-size="7" text-anchor="middle" opacity="0.5">
+          NEO TOKYO // LAT 35.6762 // LONG 139.6503
+         </text>
+        </svg>
+       </div>
+      </div><!-- Contact form -->
+      <form class="space-y-6 stagger-in" style="animation-delay:0.2s;" id="contactForm" onsubmit="handleContactSubmit(event)">
+       <div class="float-field"><input type="text" id="contactName" placeholder=" " required> <label for="contactName">YOUR CALLSIGN</label>
+       </div>
+       <div class="float-field"><input type="email" id="contactEmail" placeholder=" " required> <label for="contactEmail">EMAIL ADDRESS</label>
+       </div>
+       <div class="float-field"><input type="text" id="contactSubject" placeholder=" "> <label for="contactSubject">SUBJECT</label>
+       </div>
+       <div class="float-field"><textarea id="contactMessage" rows="5" placeholder=" " required style="resize:none;"></textarea> <label for="contactMessage">MESSAGE</label>
+       </div><button type="submit" class="neon-btn w-full"><span>TRANSMIT MESSAGE</span></button>
+      </form>
+     </div>
+    </div>
+   </section>
+  </main><!-- ======= CART PAGE ======= -->
+  <main id="page-cart" class="page" style="padding-top:72px;">
+   <section class="py-20 px-6">
+    <div class="max-w-4xl mx-auto">
+     <div class="text-center mb-12">
+      <p class="text-[#a855f7] tracking-[6px] uppercase text-xs mb-3" style="font-family:'Orbitron',monospace;">// LOADOUT</p>
+      <h2 class="text-4xl md:text-5xl font-black" style="font-family:'Orbitron',monospace;color:#fff;">YOUR CART</h2>
+     </div>
+     <div id="cartContent"></div>
+    </div>
+   </section>
+  </main>
+  <script>
+// ============ STATE ============
+let currentPage = 'home';
+let cart = [];
+let currentFilter = 'all';
+let animatedStats = false;
+
+const defaultConfig = {
+  brand_name: 'NEXUS',
+  hero_title: 'DOMINATE THE GAME',
+  hero_subtitle: 'Next-gen gear for elite players. Precision engineered. Battle tested. Victory guaranteed.',
+  about_tagline: 'Born from the fire of competition. Forged for those who refuse to lose.',
+  contact_heading: 'GET IN TOUCH',
+  background_color: '#0a0a0f',
+  surface_color: '#12121a',
+  text_color: '#e0e0e0',
+  accent_color: '#a855f7',
+  action_color: '#00ff88',
+  font_family: 'Rajdhani',
+  font_size: 16
+};
+
+// ============ PRODUCTS ============
+const products = [
+  { id:'p1', name:'NEXUS PHANTOM X', category:'keyboard', price:249, rating:4.9, desc:'Ultra-low latency mechanical keyboard with per-key RGB, magnetic switches, and aircraft-grade aluminum chassis. 0.1ms response time.', specs:['Magnetic Hall Effect','Per-Key RGB','Aircraft Aluminum','0.1ms Latency','Hot-Swappable','OLED Display'], color:'#a855f7' },
+  { id:'p2', name:'VIPER STRIKE PRO', category:'mouse', price:179, rating:4.8, desc:'36K DPI optical sensor, 58g ultralight design, PTFE feet, and 8 programmable buttons. The weapon of choice for FPS pros.', specs:['36,000 DPI','58g Weight','PTFE Feet','8 Buttons','Paracord Cable','Optical Switches'], color:'#00ff88' },
+  { id:'p3', name:'ECHO VOID 7.1', category:'headset', price:299, rating:4.7, desc:'Spatial audio headset with 50mm graphene drivers, detachable boom mic, memory foam cushions, and 30-hour battery life.', specs:['50mm Graphene','7.1 Surround','30hr Battery','ANC','Memory Foam','Bluetooth 5.3'], color:'#ff0040' },
+  { id:'p4', name:'NEXUS CORE X', category:'console', price:599, rating:4.9, desc:'Next-gen gaming console with 16 TFLOPS GPU, ray tracing, 2TB NVMe SSD, and backward compatibility spanning 3 generations.', specs:['16 TFLOPS','Ray Tracing','2TB NVMe','Wi-Fi 7','8K Output','120fps'], color:'#3b82f6' },
+  { id:'p5', name:'STORM CLICKER', category:'mouse', price:129, rating:4.6, desc:'Wireless gaming mouse with dual-mode connectivity, custom sensor, ceramic feet, and 100-hour battery in a 62g shell.', specs:['26,000 DPI','62g Weight','Ceramic Feet','100hr Battery','USB-C','RGB'], color:'#a855f7' },
+  { id:'p6', name:'TITAN MECH V2', category:'keyboard', price:189, rating:4.7, desc:'65% compact mechanical keyboard with gasket mount, PBT keycaps, south-facing LEDs, and sound-dampening foam layers.', specs:['Gasket Mount','PBT Keycaps','South-Facing LED','Sound Damped','USB-C','Hot-Swap'], color:'#00ff88' },
+];
+
+const testimonials = [
+  { name:'PHANTOM_X', team:'Team Wraith', text:'NEXUS gear gave me the edge I needed. Went from Diamond to Radiant in one season.', avatar:'👤' },
+  { name:'KILLSWITCH', team:'Pro League MVP', text:'The Phantom X keyboard is unreal. Every keystroke feels like a weapon firing. Pure precision.', avatar:'🎮' },
+  { name:'SHADOWBYTE', team:'Streaming Elite', text:'My audience noticed the difference immediately. The build quality is insane. Never going back.', avatar:'🎯' },
+  { name:'NOVA_BLAZE', team:'World Finals', text:'Switched my entire setup to NEXUS. The synergy between their products is next level.', avatar:'⚡' },
+];
+
+// ============ PRODUCT SVG GENERATORS ============
+function getProductSVG(product, size=200) {
+  const c = product.color;
+  switch(product.category) {
+    case 'keyboard': return `<svg viewBox="0 0 200 140" width="${size}" class="product-svg"><rect x="20" y="35" width="160" height="75" rx="8" fill="none" stroke="${c}" stroke-width="1.5"/><rect x="20" y="35" width="160" height="75" rx="8" fill="${c}" opacity="0.05"/>
+      ${[0,1,2,3,4].map(r=>[0,1,2,3,4,5,6,7,8,9].map(k=>`<rect x="${30+k*15}" y="${45+r*12}" width="11" height="8" rx="1.5" fill="${c}" opacity="${0.15+Math.random()*0.25}"/>`).join('')).join('')}
+      <rect x="60" y="${45+4*12}" width="80" height="8" rx="1.5" fill="${c}" opacity="0.3"/>
+      <circle cx="170" cy="42" r="3" fill="${c}" opacity="0.6"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" repeatCount="indefinite"/></circle></svg>`;
+    case 'mouse': return `<svg viewBox="0 0 140 200" width="${size*0.7}" class="product-svg"><ellipse cx="70" cy="100" rx="40" ry="70" fill="none" stroke="${c}" stroke-width="1.5"/><ellipse cx="70" cy="100" rx="40" ry="70" fill="${c}" opacity="0.05"/><line x1="70" y1="30" x2="70" y2="80" stroke="${c}" stroke-width="1" opacity="0.3"/><rect x="55" y="45" width="12" height="20" rx="4" fill="${c}" opacity="0.2"/><rect x="73" y="45" width="12" height="20" rx="4" fill="${c}" opacity="0.2"/><ellipse cx="70" cy="75" rx="5" ry="8" fill="${c}" opacity="0.3"/><path d="M70 30 Q70 10 70 5" stroke="${c}" stroke-width="1.5" fill="none" opacity="0.4"/><circle cx="70" cy="120" r="15" fill="none" stroke="${c}" stroke-width="0.5" opacity="0.15"><animate attributeName="r" values="12;18;12" dur="3s" repeatCount="indefinite"/></circle></svg>`;
+    case 'headset': return `<svg viewBox="0 0 200 200" width="${size}" class="product-svg"><path d="M40 110 Q40 50 100 40 Q160 50 160 110" fill="none" stroke="${c}" stroke-width="2"/><rect x="30" y="100" width="25" height="50" rx="10" fill="${c}" opacity="0.15" stroke="${c}" stroke-width="1"/><rect x="145" y="100" width="25" height="50" rx="10" fill="${c}" opacity="0.15" stroke="${c}" stroke-width="1"/><path d="M55 135 Q55 165 70 175 L85 175" fill="none" stroke="${c}" stroke-width="1.5" opacity="0.4"/><circle cx="85" cy="175" r="4" fill="${c}" opacity="0.3"/><ellipse cx="42" cy="125" rx="8" ry="18" fill="${c}" opacity="0.08"/><ellipse cx="158" cy="125" rx="8" ry="18" fill="${c}" opacity="0.08"/></svg>`;
+    case 'console': return `<svg viewBox="0 0 220 160" width="${size}" class="product-svg"><rect x="20" y="40" width="180" height="90" rx="12" fill="none" stroke="${c}" stroke-width="1.5"/><rect x="20" y="40" width="180" height="90" rx="12" fill="${c}" opacity="0.05"/><line x1="20" y1="55" x2="200" y2="55" stroke="${c}" stroke-width="0.5" opacity="0.2"/><rect x="40" y="65" width="50" height="3" rx="1.5" fill="${c}" opacity="0.3"/><circle cx="160" cy="85" r="12" fill="none" stroke="${c}" stroke-width="1" opacity="0.25"/><circle cx="160" cy="85" r="3" fill="${c}" opacity="0.4"/><rect x="70" y="110" width="80" height="4" rx="2" fill="${c}" opacity="0.15"/><circle cx="185" cy="48" r="3" fill="${c}" opacity="0.5"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.5s" repeatCount="indefinite"/></circle></svg>`;
+    default: return '';
+  }
+}
+
+// ============ RENDER FUNCTIONS ============
+function renderProductCard(p, featured=false) {
+  return `<div class="product-card stagger-in" data-category="${p.category}" id="card-${p.id}" onmousemove="tiltCard(event,this)" onmouseleave="resetCard(this)">
+    <div class="product-card-inner">
+      <div class="product-img-area relative">${getProductSVG(p)}
+        <div class="quick-actions">
+          <button class="quick-btn" onclick="event.stopPropagation();addToCart('${p.id}')">+ CART</button>
+          <button class="quick-btn" onclick="event.stopPropagation();viewProduct('${p.id}')">DETAILS</button>
+        </div>
+      </div>
+      <div class="p-6">
+        <p class="text-xs tracking-[3px] uppercase mb-2" style="font-family:'Orbitron',monospace;color:${p.color};">${p.category}</p>
+        <h3 class="text-lg font-bold text-white mb-2" style="font-family:'Orbitron',monospace;">${p.name}</h3>
+        <div class="flex items-center justify-between">
+          <span class="price-tag text-2xl">$${p.price}</span>
+          <span class="text-white/30 text-sm">★ ${p.rating}</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderFeatured() {
+  const grid = document.getElementById('featuredGrid');
+  grid.innerHTML = products.slice(0,3).map(p=>renderProductCard(p, true)).join('');
+}
+
+function renderShop() {
+  const grid = document.getElementById('shopGrid');
+  const filtered = currentFilter === 'all' ? products : products.filter(p=>p.category===currentFilter);
+  grid.innerHTML = filtered.map(p=>renderProductCard(p)).join('');
+  requestAnimationFrame(()=>observeStagger());
+}
+
+function renderTestimonials() {
+  const slider = document.getElementById('testimonialSlider');
+  slider.innerHTML = testimonials.map(t=>`
+    <div class="testimonial-card stagger-in">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full border border-[rgba(168,85,247,0.3)] flex items-center justify-center text-lg" style="background:rgba(168,85,247,0.1);">${t.avatar}</div>
+        <div>
+          <p class="text-white font-bold text-sm" style="font-family:'Orbitron',monospace;">${t.name}</p>
+          <p class="text-[#a855f7] text-xs">${t.team}</p>
+        </div>
+      </div>
+      <p class="text-white/50 leading-relaxed">"${t.text}"</p>
+    </div>
+  `).join('');
+}
+
+function viewProduct(id) {
+  const p = products.find(x=>x.id===id);
+  if (!p) return;
+  const detail = document.getElementById('productDetailContent');
+  detail.innerHTML = `
+    <button class="nav-link mb-8 inline-block" onclick="navigateTo('shop')" style="cursor:none;">← BACK TO SHOP</button>
+    <div class="grid md:grid-cols-2 gap-12">
+      <div>
+        <div class="img-zoom-area border border-[rgba(168,85,247,0.15)] rounded-xl" style="background:linear-gradient(145deg,#12121a,#1a1a2e);padding:48px;display:flex;align-items:center;justify-content:center;">
+          <div class="zoomable">${getProductSVG(p, 280)}</div>
+        </div>
+        <div class="flex gap-3 mt-4">
+          ${[0,1,2].map(i=>`<div class="flex-1 rounded-lg border border-[rgba(168,85,247,0.1)] p-4 flex items-center justify-center" style="background:rgba(18,18,26,0.6);cursor:none;">
+            <div style="transform:scale(0.4);transform-origin:center;">${getProductSVG(p,120)}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <p class="text-xs tracking-[4px] uppercase mb-2 stagger-in" style="font-family:'Orbitron',monospace;color:${p.color};">${p.category}</p>
+        <h1 class="text-3xl md:text-4xl font-black text-white mb-4 stagger-in" style="font-family:'Orbitron',monospace;animation-delay:0.1s;">${p.name}</h1>
+        <div class="flex items-center gap-4 mb-6 stagger-in" style="animation-delay:0.15s;">
+          <span class="price-tag text-4xl">$${p.price}</span>
+          <span class="text-white/30 text-lg">★ ${p.rating}</span>
+        </div>
+        <p class="text-white/50 text-lg leading-relaxed mb-8 stagger-in" style="animation-delay:0.2s;">${p.desc}</p>
+        <div class="mb-8 stagger-in" style="animation-delay:0.25s;">
+          <h4 class="text-sm font-bold text-white mb-3 tracking-[3px] uppercase" style="font-family:'Orbitron',monospace;">SPECIFICATIONS</h4>
+          <div class="grid grid-cols-2 gap-2">
+            ${p.specs.map(s=>`<div class="flex items-center gap-2 text-white/40 text-sm"><span style="color:${p.color};">▸</span> ${s}</div>`).join('')}
+          </div>
+        </div>
+        <div class="flex gap-4 stagger-in" style="animation-delay:0.3s;">
+          <button class="neon-btn flex-1" onclick="addToCart('${p.id}')"><span>ADD TO CART</span></button>
+          <button class="neon-btn" style="border-color:#00ff88;color:#00ff88;" onclick="addToCart('${p.id}');navigateTo('cart')"><span>BUY NOW</span></button>
+        </div>
+      </div>
+    </div>
+  `;
+  navigateTo('product');
+  requestAnimationFrame(()=>observeStagger());
+}
+
+function renderCart() {
+  const container = document.getElementById('cartContent');
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="text-center py-20">
+      <div class="text-6xl mb-6 opacity-30">🛒</div>
+      <p class="text-white/30 text-xl mb-8" style="font-family:'Orbitron',monospace;">YOUR LOADOUT IS EMPTY</p>
+      <button class="neon-btn" onclick="navigateTo('shop')"><span>BROWSE ARSENAL</span></button>
+    </div>`;
+    return;
+  }
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  container.innerHTML = `
+    <div class="space-y-4 mb-8">
+      ${cart.map(item=>{
+        const p = products.find(x=>x.id===item.id);
+        return `<div class="cart-item">
+          <div class="w-16 h-16 rounded-lg flex items-center justify-center flex-shrink-0" style="background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.1);">
+            <div style="transform:scale(0.25);transform-origin:center;">${getProductSVG(p,80)}</div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-white font-bold text-sm truncate" style="font-family:'Orbitron',monospace;">${p.name}</h4>
+            <p class="text-white/30 text-xs">${p.category.toUpperCase()}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="qty-btn" onclick="updateQty('${item.id}',-1)">−</button>
+            <span class="text-white font-bold w-8 text-center" style="font-family:'Orbitron',monospace;">${item.qty}</span>
+            <button class="qty-btn" onclick="updateQty('${item.id}',1)">+</button>
+          </div>
+          <span class="price-tag text-lg w-20 text-right">$${item.price*item.qty}</span>
+          <button class="text-white/20 hover:text-[#ff0040] transition-colors" style="cursor:none;" onclick="removeFromCart('${item.id}')">✕</button>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="border-t border-[rgba(168,85,247,0.15)] pt-6">
+      <div class="flex justify-between items-center mb-8">
+        <span class="text-white/40 text-lg uppercase tracking-[3px]" style="font-family:'Orbitron',monospace;">TOTAL</span>
+        <span class="price-tag text-4xl">$${total}</span>
+      </div>
+      <div class="space-y-6" id="checkoutSection">
+        <p class="text-center text-white/20 text-xs tracking-[3px] uppercase" style="font-family:'Orbitron',monospace;">— SAMPLE CHECKOUT —</p>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="float-field"><input type="text" id="chkName" placeholder=" "><label for="chkName">FULL NAME</label></div>
+          <div class="float-field"><input type="email" id="chkEmail" placeholder=" "><label for="chkEmail">EMAIL</label></div>
+        </div>
+        <div class="float-field"><input type="text" id="chkAddr" placeholder=" "><label for="chkAddr">SHIPPING ADDRESS</label></div>
+        <button class="neon-btn w-full" onclick="handleCheckout()"><span>COMPLETE ORDER — $${total}</span></button>
+        <p class="text-center text-white/15 text-xs">Demo only — no real transactions processed</p>
+      </div>
+    </div>
+  `;
+}
+
+// ============ CART ACTIONS ============
+function addToCart(id) {
+  const p = products.find(x=>x.id===id);
+  const existing = cart.find(x=>x.id===id);
+  if (existing) existing.qty++;
+  else cart.push({ id:p.id, price:p.price, qty:1 });
+  updateCartBadge();
+  showToast(`${p.name} added to cart`);
+  if (currentPage==='cart') renderCart();
+}
+
+function updateQty(id, delta) {
+  const item = cart.find(x=>x.id===id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(x=>x.id!==id);
+  updateCartBadge();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(x=>x.id!==id);
+  updateCartBadge();
+  renderCart();
+}
+
+function updateCartBadge() {
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartBadge').textContent = count;
+  const mob = document.getElementById('cartBadgeMobile');
+  if (mob) mob.textContent = count;
+}
+
+function handleCheckout() {
+  showToast('ORDER CONFIRMED — This is a demo');
+  cart = [];
+  updateCartBadge();
+  setTimeout(()=>renderCart(), 600);
+}
+
+// ============ FILTERING ============
+function filterProducts(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.classList.toggle('active-filter', b.dataset.cat===cat);
+  });
+  renderShop();
+}
+
+// ============ NAVIGATION ============
+function navigateTo(page) {
+  if (page === currentPage && page !== 'product') return;
+  const current = document.getElementById(`page-${currentPage}`);
+  const next = document.getElementById(`page-${page}`);
+  if (!next) return;
+
+  // Nav link styling
+  document.querySelectorAll('.nav-link').forEach(l=>{
+    l.classList.toggle('active-link', l.dataset.page===page);
+  });
+
+  // Page transition
+  if (current) {
+    current.classList.add('exiting');
+    current.classList.remove('active');
+    setTimeout(()=>{
+      current.classList.remove('exiting');
+      current.style.display='none';
+    }, 400);
+  }
+
+  setTimeout(()=>{
+    next.style.display='block';
+    next.classList.add('active');
+    window.scrollTo({ top:0, behavior:'auto' });
+    currentPage = page;
+    if (page==='shop') renderShop();
+    if (page==='cart') renderCart();
+    requestAnimationFrame(()=>observeStagger());
+  }, current ? 250 : 0);
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('hidden');
+}
+
+// ============ CONTACT FORM ============
+function handleContactSubmit(e) {
+  e.preventDefault();
+  showToast('MESSAGE TRANSMITTED SUCCESSFULLY');
+  e.target.reset();
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(()=>{
+    toast.classList.add('removing');
+    setTimeout(()=>toast.remove(), 300);
+  }, 2500);
+}
+
+// ============ 3D TILT ============
+function tiltCard(e, el) {
+  const inner = el.querySelector('.product-card-inner');
+  const rect = el.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width - 0.5;
+  const y = (e.clientY - rect.top) / rect.height - 0.5;
+  inner.style.transform = `rotateY(${x*12}deg) rotateX(${-y*12}deg) scale(1.02)`;
+}
+
+function resetCard(el) {
+  const inner = el.querySelector('.product-card-inner');
+  inner.style.transform = '';
+}
+
+// ============ CURSOR ============
+const dot = document.getElementById('cursorDot');
+const glow = document.getElementById('cursorGlow');
+let mx=0, my=0, gx=0, gy=0;
+
+document.addEventListener('mousemove', e=>{
+  mx = e.clientX;
+  my = e.clientY;
+  dot.style.left = mx - 4 + 'px';
+  dot.style.top = my - 4 + 'px';
+});
+
+document.addEventListener('mouseover', e=>{
+  if (e.target.closest('button, .nav-link, .neon-btn, .quick-btn, .filter-btn, .product-card, .qty-btn, a')) {
+    glow.classList.add('expanded');
+    dot.style.transform = 'scale(1.5)';
+  } else {
+    glow.classList.remove('expanded');
+    dot.style.transform = 'scale(1)';
+  }
+});
+
+function animateCursor() {
+  gx += (mx - gx) * 0.15;
+  gy += (my - gy) * 0.15;
+  glow.style.left = gx - 20 + 'px';
+  glow.style.top = gy - 20 + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// ============ PARTICLES ============
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function initParticles() {
+  particles = [];
+  const count = Math.min(60, Math.floor(window.innerWidth / 25));
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.5 + 0.5,
+      o: Math.random() * 0.3 + 0.1
+    });
+  }
+}
+initParticles();
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(168,85,247,${p.o})`;
+    ctx.fill();
+  });
+
+  // Draw connection lines
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(168,85,247,${0.06 * (1 - dist / 120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ============ SCROLL OBSERVER ============
+function observeStagger() {
+  const els = document.querySelectorAll('.stagger-in:not(.visible)');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        const delay = parseFloat(entry.target.style.animationDelay) || (i * 0.08);
+        entry.target.style.animationDelay = delay + 's';
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => observer.observe(el));
+}
+
+// ============ STATS COUNTER ============
+function animateStats() {
+  if (animatedStats) return;
+  const statEls = document.querySelectorAll('.stat-number[data-target]');
+  if (statEls.length === 0) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !animatedStats) {
+        animatedStats = true;
+        statEls.forEach(el => {
+          const target = parseInt(el.dataset.target);
+          const suffix = el.dataset.suffix || '';
+          let current = 0;
+          const increment = target / 60;
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              current = target;
+              clearInterval(timer);
+            }
+            el.textContent = Math.floor(current).toLocaleString() + suffix;
+          }, 25);
+        });
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  if (statEls[0]) observer.observe(statEls[0]);
+}
+
+// SDK removed for local server use
+
+// ============ INIT ============
+function init() {
+  renderFeatured();
+  renderTestimonials();
+
+  // Loading screen
+  setTimeout(() => {
+    document.getElementById('loaderScreen').classList.add('hidden');
+  }, 1200);
+
+  // Stagger animations
+  setTimeout(() => {
+    observeStagger();
+    animateStats();
+  }, 1400);
+}
+
+init();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cb9e2c617c5eb47',t:'MTc3MDcwODQ2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
